@@ -152,6 +152,10 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .summary-dialog::backdrop { background: rgba(16,28,21,.43); backdrop-filter: blur(4px); }
 .summary-dialog .dialog-close { position: absolute; top: 17px; right: 17px; }
 .summary-dialog > h2 { margin: 4px 0 19px; font-size: 24px; text-transform: capitalize; }
+.access-form { display: grid; gap: 10px; }
+.access-form input, .access-form button { min-height: 44px; }
+#access-error { margin: 0; }
+#access-error:empty { display: none; }
 .summary-tabs { width: fit-content; display: flex; gap: 3px; margin: -7px 0 15px; padding: 4px; border-radius: 11px; background: var(--soft); }
 .summary-tabs button { height: 32px; border: 0; border-radius: 8px; padding: 0 14px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 700; cursor: pointer; }
 .summary-tabs button.active { color: #692741; background: var(--green); box-shadow: 0 3px 10px rgba(165,63,103,.12); }

@@ -171,6 +171,16 @@
     <div id="category-list" class="category-manager-list"></div>
   </dialog>
 
+  <dialog id="access-dialog" class="summary-dialog" aria-labelledby="access-title">
+    <h2 id="access-title">Mở khóa Ví Lịch</h2>
+    <form id="access-form" class="expense-form access-form">
+      <label for="access-key">Mã truy cập</label>
+      <input id="access-key" type="password" autocomplete="current-password" aria-describedby="access-error" autofocus required>
+      <p id="access-error" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Mở khóa</button>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./app.js"></script>
 </body>

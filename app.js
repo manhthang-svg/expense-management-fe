@@ -1,4 +1,6 @@
-const API_BASE = window.EXPENSE_API_URL || 'http://localhost:8080/api';
+import { publicApiUrl } from './api-config.js';
+
+const API_BASE = publicApiUrl || window.EXPENSE_API_URL || 'http://localhost:8080/api';
 const EXPENSE = 'EXPENSE';
 const INCOME = 'INCOME';
 
@@ -23,6 +25,7 @@ const dayPanel = $('#day-panel');
 const backdrop = $('#panel-backdrop');
 const form = $('#expense-form');
 let toastTimer;
+let accessKey = '';
 
 function stripTime(date) { return new Date(date.getFullYear(), date.getMonth(), date.getDate()); }
 function startOfMonth(date) { return new Date(date.getFullYear(), date.getMonth(), 1); }
@@ -76,12 +79,25 @@ function monthGridRange() {
 }
 
 async function api(path, options = {}) {
+  const headers = new Headers(options.headers);
+  headers.set('Content-Type', 'application/json');
+  if (publicApiUrl) {
+    headers.set('Authorization', `Bearer ${accessKey}`);
+    headers.set('ngrok-skip-browser-warning', 'true');
+  }
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+    redirect: publicApiUrl ? 'error' : 'follow',
+    headers
   });
+  if (publicApiUrl && response.status === 401) {
+    accessKey = '';
+    const dialog = $('#access-dialog');
+    if (!dialog.open) dialog.showModal();
+    throw new Error('Mã truy cập không hợp lệ. Hãy thử lại.');
+  }
   const body = await response.json().catch(() => null);
-  if (!response.ok || body?.success === false) {
+  if (!response.ok || !body || body.success === false) {
     throw new Error(body?.message || 'Không thể kết nối tới máy chủ');
   }
   return body?.data;
@@ -97,7 +113,7 @@ async function loadExpenses() {
   } catch (error) {
     state.expenses = [];
     renderAll();
-    showToast(`${error.message}. Hãy kiểm tra backend tại cổng 8080 và quyền Local network.`, true);
+    showToast(error.message, true);
   } finally {
     state.loading = false;
     $('#calendar-loading').classList.add('hidden');
@@ -782,4 +798,33 @@ document.addEventListener('keydown', event => {
 
 setTransactionType(EXPENSE);
 renderAll();
-loadCategories().then(loadExpenses);
+if (publicApiUrl) {
+  const dialog = $('#access-dialog');
+  const accessForm = $('#access-form');
+  const input = $('#access-key');
+  const errorMessage = $('#access-error');
+  const submit = accessForm.querySelector('button');
+  dialog.addEventListener('cancel', event => event.preventDefault());
+  accessForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    errorMessage.textContent = '';
+    accessKey = input.value.trim();
+    submit.disabled = true;
+    try {
+      await api('/categories');
+      accessForm.reset();
+      dialog.close();
+      await loadCategories();
+      await loadExpenses();
+    } catch (error) {
+      accessKey = '';
+      errorMessage.textContent = error instanceof TypeError ? 'Không kết nối được tới laptop. Hãy thử lại.' : error.message;
+      input.focus();
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  dialog.showModal();
+} else {
+  loadCategories().then(loadExpenses);
+}
