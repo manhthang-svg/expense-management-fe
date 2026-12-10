@@ -16,7 +16,9 @@ if (configuredUrl) {
 
 const dist = new URL('./dist/', import.meta.url);
 await mkdir(dist, { recursive: true });
-await Promise.all(['index.html', 'app.js', 'styles.css', 'favicon.svg'].map(name =>
-  copyFile(new URL(name, import.meta.url), new URL(name, dist))
-));
+await mkdir(new URL('icons/', dist), { recursive: true });
+await Promise.all([
+  'index.html', 'app.js', 'styles.css', 'favicon.svg', 'manifest.webmanifest', 'sw.js',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
+].map(name => copyFile(new URL(name, import.meta.url), new URL(name, dist))));
 await writeFile(new URL('api-config.js', dist), `export const publicApiUrl = ${JSON.stringify(publicApiUrl)};\n`);

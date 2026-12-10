@@ -7,6 +7,12 @@
   <title>Ví Lịch — Nhật ký thu chi</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg?v=1">
   <link rel="shortcut icon" href="./favicon.svg?v=1">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ví Lịch">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="./styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js" defer></script>
 </head>
@@ -27,10 +33,15 @@
         </div>
         <h1 id="month-title">Tháng</h1>
       </div>
-      <button class="btn btn-primary summary-button" type="button">
-        <svg viewBox="0 0 24 24"><path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/></svg>
-        <span>Thống kê</span>
-      </button>
+      <div class="topbar-actions">
+        <button id="lock-app" class="icon-button hidden" type="button" aria-label="Khóa ứng dụng" title="Khóa ứng dụng">
+          <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </button>
+        <button class="btn btn-primary summary-button" type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/></svg>
+          <span>Thống kê</span>
+        </button>
+      </div>
     </header>
 
     <main class="workspace">
@@ -176,6 +187,7 @@
     <form id="access-form" class="expense-form access-form">
       <label for="access-key">Mã truy cập</label>
       <input id="access-key" type="password" autocomplete="current-password" aria-describedby="access-error" autofocus required>
+      <label class="remember-row"><input id="remember-key" type="checkbox" checked> Ghi nhớ trên thiết bị này</label>
       <p id="access-error" role="alert"></p>
       <button class="btn btn-primary" type="submit">Mở khóa</button>
     </form>

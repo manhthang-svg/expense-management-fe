@@ -25,7 +25,27 @@ const dayPanel = $('#day-panel');
 const backdrop = $('#panel-backdrop');
 const form = $('#expense-form');
 let toastTimer;
+const ACCESS_KEY_STORAGE = 'vilich.accessKey';
 let accessKey = '';
+
+function readStoredKey() {
+  try { return localStorage.getItem(ACCESS_KEY_STORAGE) || ''; } catch { return ''; }
+}
+function storeKey(value) {
+  try {
+    if (value) localStorage.setItem(ACCESS_KEY_STORAGE, value);
+    else localStorage.removeItem(ACCESS_KEY_STORAGE);
+  } catch { /* storage unavailable, e.g. private mode */ }
+}
+function lockApp() {
+  accessKey = '';
+  storeKey('');
+  state.expenses = [];
+  state.categories = [];
+  renderAll();
+  const dialog = $('#access-dialog');
+  if (!dialog.open) dialog.showModal();
+}
 
 function stripTime(date) { return new Date(date.getFullYear(), date.getMonth(), date.getDate()); }
 function startOfMonth(date) { return new Date(date.getFullYear(), date.getMonth(), 1); }
@@ -91,9 +111,7 @@ async function api(path, options = {}) {
     headers
   });
   if (publicApiUrl && response.status === 401) {
-    accessKey = '';
-    const dialog = $('#access-dialog');
-    if (!dialog.open) dialog.showModal();
+    lockApp();
     throw new Error('Mã truy cập không hợp lệ. Hãy thử lại.');
   }
   const body = await response.json().catch(() => null);
@@ -812,6 +830,7 @@ if (publicApiUrl) {
     submit.disabled = true;
     try {
       await api('/categories');
+      storeKey($('#remember-key').checked ? accessKey : '');
       accessForm.reset();
       dialog.close();
       await loadCategories();
@@ -824,7 +843,16 @@ if (publicApiUrl) {
       submit.disabled = false;
     }
   });
-  dialog.showModal();
+  const lockButton = $('#lock-app');
+  lockButton.classList.remove('hidden');
+  lockButton.addEventListener('click', lockApp);
+  accessKey = readStoredKey();
+  if (accessKey) loadCategories().then(loadExpenses);
+  else dialog.showModal();
 } else {
   loadCategories().then(loadExpenses);
+}
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

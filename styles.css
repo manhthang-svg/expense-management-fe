@@ -53,7 +53,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .btn-ghost:hover { border-color: #cbd5ce; background: var(--soft); }
 .btn-primary { color: #5c2439; background: var(--green); box-shadow: 0 7px 18px rgba(213, 91, 137, .18); }
 .btn-primary:hover { color: white; background: var(--green-dark); }
-.summary-button { justify-self: end; min-width: 108px; }
+.topbar-actions { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.summary-button { min-width: 108px; }
 
 .workspace { display: grid; grid-template-columns: minmax(620px, 1fr) 370px; max-width: 1680px; height: calc(100vh - 116px); min-height: 650px; margin: auto; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--white); box-shadow: var(--shadow); }
 .calendar-card { min-width: 0; position: relative; display: grid; grid-template-rows: 50px 1fr; }
@@ -156,6 +157,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .access-form input, .access-form button { min-height: 44px; }
 #access-error { margin: 0; }
 #access-error:empty { display: none; }
+.expense-form label.remember-row { display: flex; margin-top: 2px; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.access-form .remember-row input { min-height: 0; width: 18px; height: 18px; }
 .summary-tabs { width: fit-content; display: flex; gap: 3px; margin: -7px 0 15px; padding: 4px; border-radius: 11px; background: var(--soft); }
 .summary-tabs button { height: 32px; border: 0; border-radius: 8px; padding: 0 14px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 700; cursor: pointer; }
 .summary-tabs button.active { color: #692741; background: var(--green); box-shadow: 0 3px 10px rgba(165,63,103,.12); }
@@ -249,7 +252,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   .brand { grid-area: brand; }
   .brand > span:last-child { display: none; }
   .brand-mark { width: 38px; height: 38px; border-radius: 11px; }
-  .summary-button { grid-area: summary; min-width: 0; }
+  .topbar-actions { grid-area: summary; }
+  .summary-button { min-width: 0; }
   .month-nav { grid-area: nav; justify-content: space-between; gap: 5px; }
   .month-nav h1 { min-width: 0; flex: 1; text-align: center; font-size: 19px; }
   .month-nav .today-button { height: 38px; padding: 0 12px; }

@@ -1,0 +1,16 @@
+{
+  "name": "Ví Lịch — Nhật ký thu chi",
+  "short_name": "Ví Lịch",
+  "description": "Ghi chép và thống kê thu chi theo lịch.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF8FB",
+  "theme_color": "#F9BAD1",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
