@@ -116,18 +116,36 @@
       <button type="button" data-summary-mode="week" role="tab">Tuần</button>
       <button class="active" type="button" data-summary-mode="month" role="tab">Tháng</button>
       <button type="button" data-summary-mode="year" role="tab">Năm</button>
+      <button type="button" data-summary-mode="custom" role="tab">Tùy chọn</button>
     </div>
+    <form id="custom-range" class="custom-range hidden">
+      <label>Từ <input id="custom-start" type="date" required></label>
+      <label>Đến <input id="custom-end" type="date" required></label>
+      <button class="btn btn-ghost" type="submit">Xem</button>
+    </form>
     <div class="period-navigator">
       <button id="previous-period" class="icon-button" type="button" aria-label="Kỳ trước"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
       <strong id="summary-period">Tháng này</strong>
       <button id="next-period" class="icon-button" type="button" aria-label="Kỳ sau"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
+    <div class="summary-actions">
+      <button id="export-csv" class="text-button" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg> Xuất Excel</button>
+      <button id="print-report" class="text-button" type="button"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg> In / lưu PDF</button>
+    </div>
     <div id="summary-loading" class="summary-loading hidden"><span class="spinner"></span> Đang tổng hợp...</div>
     <div id="summary-content">
       <div class="cashflow-cards">
-        <article class="cashflow-card income-card"><span>Tiền vào</span><strong id="summary-income">0 ₫</strong><small id="income-count">0 giao dịch</small></article>
-        <article class="cashflow-card expense-card"><span>Tiền ra</span><strong id="summary-expense">0 ₫</strong><small id="expense-count">0 giao dịch</small></article>
-        <article class="cashflow-card balance-card"><span>Chênh lệch</span><strong id="summary-balance">0 ₫</strong><small id="balance-note">Thu trừ chi</small></article>
+        <article class="cashflow-card income-card"><span>Tiền vào</span><strong id="summary-income">0 ₫</strong><small id="income-count">0 giao dịch</small><em id="income-delta" class="delta"></em></article>
+        <article class="cashflow-card expense-card"><span>Tiền ra</span><strong id="summary-expense">0 ₫</strong><small id="expense-count">0 giao dịch</small><em id="expense-delta" class="delta"></em></article>
+        <article class="cashflow-card balance-card"><span>Chênh lệch</span><strong id="summary-balance">0 ₫</strong><small id="balance-note">Thu trừ chi</small><em id="balance-delta" class="delta"></em></article>
+      </div>
+      <div class="insight-grid" aria-label="Chỉ số nhanh">
+        <div><span>Tỷ lệ tiết kiệm</span><strong id="insight-savings">—</strong><small id="insight-savings-note"></small></div>
+        <div><span>Chi trung bình/ngày</span><strong id="insight-daily">—</strong><small id="insight-daily-note"></small></div>
+        <div class="insight-forecast"><span id="insight-forecast-label">Dự kiến chi cả kỳ</span><strong id="insight-forecast">—</strong><small id="insight-forecast-note"></small></div>
+        <div><span>Ngày chi nhiều nhất</span><strong id="insight-top-day">—</strong><small id="insight-top-day-note"></small></div>
+        <div><span>Khoản chi lớn nhất</span><strong id="insight-top-item">—</strong><small id="insight-top-item-note"></small></div>
+        <div><span>Thứ hay chi nhiều</span><strong id="insight-weekday">—</strong><small id="insight-weekday-note"></small></div>
       </div>
       <section class="chart-card" aria-labelledby="cashflow-chart-title">
         <div class="chart-heading">
@@ -157,8 +175,29 @@
         <div id="cumulative-fallback" class="chart-fallback hidden"></div>
       </section>
       <section class="category-summary">
-        <div class="chart-heading"><div><h3>Tiền ra theo danh mục</h3><p>Danh mục chiếm nhiều ngân sách nhất</p></div><strong id="top-category">—</strong></div>
+        <div class="chart-heading">
+          <div><h3 id="category-summary-title">Tiền ra theo danh mục</h3><p id="category-change-note">Bấm vào một danh mục để xem các giao dịch</p></div>
+          <div class="category-filter compact" role="tablist" aria-label="Loại giao dịch">
+            <button class="active" type="button" data-summary-type="EXPENSE">Tiền ra</button>
+            <button type="button" data-summary-type="INCOME">Tiền vào</button>
+          </div>
+        </div>
         <div id="category-bars"></div>
+      </section>
+      <section class="chart-card" aria-labelledby="heatmap-title">
+        <div class="chart-heading">
+          <div><h3 id="heatmap-title">Bản đồ chi tiêu theo ngày</h3><p>Ô càng đậm, ngày đó chi càng nhiều</p></div>
+          <div class="heatmap-legend" aria-hidden="true">Ít<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>Nhiều</div>
+        </div>
+        <div id="heatmap" class="heatmap"></div>
+      </section>
+      <section class="chart-card" aria-labelledby="trend-title">
+        <div class="chart-heading">
+          <div><h3 id="trend-title">Xu hướng 12 tháng</h3><p id="trend-note">Tổng tiền ra mỗi tháng</p></div>
+          <select id="trend-category" class="trend-select" aria-label="Chọn danh mục cho xu hướng"></select>
+        </div>
+        <div id="trend-wrap" class="chart-wrap"><canvas id="trend-chart" role="img" aria-label="Biểu đồ xu hướng 12 tháng"></canvas></div>
+        <div id="trend-fallback" class="chart-fallback hidden"></div>
       </section>
     </div>
   </dialog>
@@ -172,6 +211,7 @@
       <input id="category-name" type="text" maxlength="50" placeholder="Tên danh mục" required>
       <input id="category-icon" type="text" maxlength="16" placeholder="Ký hiệu" value="✨" aria-label="Biểu tượng">
       <input id="category-color" type="color" value="#f9bad1" aria-label="Màu danh mục">
+      <input id="category-budget" class="category-budget" type="text" inputmode="numeric" placeholder="Hạn mức/tháng (không bắt buộc)" aria-label="Hạn mức chi mỗi tháng">
       <button id="save-category" class="btn btn-primary" type="submit">Thêm</button>
       <button id="cancel-category-edit" class="text-button hidden" type="button">Hủy</button>
     </form>
